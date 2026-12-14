@@ -31,8 +31,12 @@ W1212 07:02:56.221000 1 torch/_library/opaque_object.py:211] typ='value' is depr
 [titan] 2026-12-12 07:03:01,253 - torchtitan.observability.structured_logger.jsonl_handler - INFO - Structured logging -> JSONL: /output/structured_logs/rl_controller.global_rank_0.20261212-070301-9A0OI6.jsonl
 [titan] 2026-12-12 07:03:01,608 - torchtitan.observability.metrics - INFO - TensorBoard logging enabled. Logs will be saved at /output
 [titan] 2026-12-12 07:03:01,610 - torchtitan.components.tokenizer - INFO - Loading tokenizer from tokenizer.json
-Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 7473 examples [00:00, 355374.53 examples/s]
-Generating train split: 0 examples [00:00, ? examples/s]Generating train split: 128 examples [00:00, 71203.04 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 7473 examples [00:00, 355374.53 examples/s]
+
+Generating train split: 0 examples [00:00, ? examples/s]
+Generating train split: 128 examples [00:00, 71203.04 examples/s]
 [titan] 2026-12-12 07:03:02,590 - torchtitan.rl.controller.controller - INFO - max_num_seqs=16 per generator (rollout_concurrency=16 / generator_dp_shards=1)
 Monarch internal logs are being written to /tmp/root/monarch_log.log; execution id root_Dec-12_07:02_949
 /opt/venv/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
