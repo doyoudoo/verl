@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<!-- saved from url=(0067)http://47.100.167.2/torchtitan_ascend_vllm_ascend_zero_diff_60.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4 DAPO matched every sampled token over 60 updates</title><style>
+:root { color-scheme:light; font:17px/1.6 'Segoe UI', system-ui, sans-serif; color:#1a3446; background:#f3f5f7 }
+* { box-sizing:border-box }
+main { max-width:1070px; margin:30px auto; padding:44px 60px; background:white; border-top:5px solid #007568 }
+header { color:#00665b; font-size:.8rem; font-weight:650; letter-spacing:.1em; text-transform:uppercase }
+h1,h2,h3 { color:#102e41; font-weight:650; line-height:1.22; break-after:avoid; text-wrap:balance }
+h1 { font-size:clamp(1.8rem,4vw,2.55rem); margin:10px 0 16px; letter-spacing:-.032em }
+h2 { font-size:1.36rem; margin-top:1.6em; padding-top:.7em; border-top:1px solid #d5dfe5 }
+h3 { font-size:1.05rem; margin-top:1.5rem }
+p,li { max-width:90ch; margin: .85em 0; text-wrap:pretty }
+h1 + p { font-size:1.14rem }
+a { color:#005f58; text-underline-offset:3px; text-decoration-thickness:1px }
+a:hover,a:focus { color:#933900 }
+p, li, table { font-variant-numeric:tabular-nums }
+p:has(>img) { max-width:none }
+img { width:100%; height:auto; display:block; margin:0 auto; break-inside:avoid }
+.reward-chart { margin:1em 0; break-inside:avoid }
+.reward-chart svg { display:block; width:100%; height:auto }
+.series-controls { display:flex; flex-wrap:wrap; gap:4px 26px; padding:6px 12px; margin-bottom:16px; background:#f3f6fa; border-radius:6px }
+.series-controls label { display:inline-flex; align-items:center; gap:9px; min-height:40px; cursor:pointer; font-size:.94rem; font-weight:600 }
+.series-controls input { width:18px; height:18px; margin:0; accent-color:var(--color); cursor:pointer }
+.series-controls span { width:30px; border-top:var(--weight) solid var(--color) }
+.reward-chart:has(#show-raw:not(:checked)) [data-series="raw"],
+.reward-chart:has(#show-mean:not(:checked)) [data-series="mean"] { display:none }
+.scroller { overflow-x:auto; margin:20px 0 }
+table { border-spacing:0; border-collapse:collapse; width:100%; font-size:.9rem; break-inside:avoid }
+th,td { padding:9px 12px; border-bottom:1px solid #d8e2e9; vertical-align:top }
+th { font-weight:650; color:#20475b; background:#eaf1f5 }
+th:first-child,td:first-child { text-align:left }
+tbody tr:last-child { background:#f3f8f7 }
+code { overflow-wrap:anywhere; color:#204153; background:#f1f4f7; border-radius:.2em; padding:.09em .22em; font: .89em/1.55 Consolas, monospace }
+@media (max-width:680px) { :root{font-size:15px} body{margin:0} main{margin:0;padding:22px 16px} td,th{padding:7px} }
+@media print {
+  @page { size:A4; margin:15mm }
+  :root { font-size:10pt; background:white }
+  main { margin:0; padding:10pt 0; border:0 }
+  .scroller { overflow:visible }
+  th,td { padding:4pt }
+  a { color:inherit }
+  img { max-width:17cm; break-inside:avoid }
+}
+</style></head>
+<body><main><header>Qwen4-35B-A3B · DAPO-Math · 8 Ascend 950DT NPUs</header>
+<h1>Qwen4 DAPO matched every sampled token over 60 updates</h1>
+<p>The trainer and vLLM produced bitwise-identical log probabilities for <strong>7,777,758 sampled response tokens</strong>. Greedy validation improved from <strong>12/30 to 23/30</strong>. Against a new PR 442 control with router replay off and no explicit NPU determinism level, zero-match took <strong>9.25% longer per median update</strong> across 11 comparable steps.</p>
+<p><strong>The original PR 442 run also used level 3.</strong> It paired that setting with router replay (R3), so this report uses it only to check score agreement and reward outcomes. The performance comparison uses the two runs with R3 off. It measures the combined cost of determinism and the exact-match implementation. No pair of runs isolates the cost of level 3 alone.</p>
+<h2>Reward and validation for zero-match</h2>
+<figure class="reward-chart">
+<div class="series-controls" role="group" aria-label="Training reward and truncation lines">
+<label style="--color:#5065cc;--weight:2px"><input id="show-raw" type="checkbox" checked=""><span aria-hidden="true"></span>Per update</label>
+<label style="--color:#007568;--weight:4px"><input id="show-mean" type="checkbox" checked=""><span aria-hidden="true"></span>Trailing 10-update mean</label>
+</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 716" role="img"><title>Zero-match only · 60 updates · NPU level 3 · R3 off</title>
+<g font-family="Segoe UI,Arial,sans-serif" font-size="16">
+<text x="14" y="30" fill="#142e40" text-anchor="start" font-size="20" font-weight="650">Training reward</text>
+
+<polyline points="72.00,194.00 930.00,194.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="199.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">0%</text>
+<polyline points="72.00,159.00 930.00,159.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="164.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">25%</text>
+<polyline points="72.00,124.00 930.00,124.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="129.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">50%</text>
+<polyline points="72.00,89.00 930.00,89.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="94.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">75%</text>
+<polyline points="72.00,54.00 930.00,54.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="59.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">100%</text>
+<text x="72.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<text x="215.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<text x="358.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<text x="501.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">30</text>
+<text x="644.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<text x="787.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">50</text>
+<text x="930.0" y="218.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<polyline data-series="raw" points="86.30,160.75 100.60,185.25 114.90,169.50 129.20,171.25 143.50,167.75 157.80,127.50 172.10,171.25 186.40,160.75 200.70,160.75 215.00,132.75 229.30,159.00 243.60,145.00 257.90,150.25 272.20,160.75 286.50,162.50 300.80,131.00 315.10,143.25 329.40,159.00 343.70,132.75 358.00,117.00 372.30,134.50 386.60,94.25 400.90,129.25 415.20,132.75 429.50,122.25 443.80,131.00 458.10,136.25 472.40,125.75 486.70,131.00 501.00,141.50 515.30,118.75 529.60,106.50 543.90,97.75 558.20,143.25 572.50,113.50 586.80,155.50 601.10,143.25 615.40,120.50 629.70,127.50 644.00,118.75 658.30,117.00 672.60,99.50 686.90,134.50 701.20,115.25 715.50,106.50 729.80,120.50 744.10,110.00 758.40,113.50 772.70,134.50 787.00,99.50 801.30,155.50 815.60,101.25 829.90,97.75 844.20,127.50 858.50,118.75 872.80,104.75 887.10,92.50 901.40,129.25 915.70,113.50 930.00,111.75" stroke="#5065cc" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<polyline data-series="mean" points="215.00,160.75 229.30,160.57 243.60,156.55 257.90,154.62 272.20,153.57 286.50,153.05 300.80,153.40 315.10,150.60 329.40,150.43 343.70,147.62 358.00,146.05 372.30,143.60 386.60,138.53 400.90,136.43 415.20,133.62 429.50,129.60 443.80,129.60 458.10,128.90 472.40,125.58 486.70,125.40 501.00,127.85 515.30,126.28 529.60,127.50 543.90,124.35 558.20,125.40 572.50,124.53 586.80,126.98 601.10,127.67 615.40,127.15 629.70,126.80 644.00,124.53 658.30,124.35 672.60,123.65 686.90,127.33 701.20,124.53 715.50,123.83 729.80,120.33 744.10,117.00 758.40,116.30 772.70,117.00 787.00,115.08 801.30,118.93 815.60,119.10 829.90,115.43 844.20,116.65 858.50,117.88 872.80,116.30 887.10,114.55 901.40,116.12 915.70,114.03 930.00,115.25" stroke="#007568" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="14" y="260" fill="#142e40" text-anchor="start" font-size="20" font-weight="650">Truncated responses</text>
+
+<polyline points="72.00,424.00 930.00,424.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="429.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">0%</text>
+<polyline points="72.00,389.00 930.00,389.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="394.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">25%</text>
+<polyline points="72.00,354.00 930.00,354.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="359.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">50%</text>
+<polyline points="72.00,319.00 930.00,319.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="324.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">75%</text>
+<polyline points="72.00,284.00 930.00,284.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="289.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">100%</text>
+<text x="72.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<text x="215.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<text x="358.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<text x="501.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">30</text>
+<text x="644.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<text x="787.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">50</text>
+<text x="930.0" y="448.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<polyline data-series="raw" points="86.30,338.25 100.60,322.50 114.90,310.25 129.20,317.25 143.50,324.25 157.80,375.00 172.10,312.00 186.40,326.00 200.70,322.50 215.00,345.25 229.30,320.75 243.60,336.50 257.90,327.75 272.20,322.50 286.50,324.25 300.80,347.00 315.10,352.25 329.40,324.25 343.70,352.25 358.00,371.50 372.30,347.00 386.60,389.00 400.90,352.25 415.20,345.25 429.50,364.50 443.80,347.00 458.10,343.50 472.40,352.25 486.70,361.00 501.00,345.25 515.30,364.50 529.60,375.00 543.90,382.00 558.20,343.50 572.50,364.50 586.80,322.50 601.10,334.75 615.40,359.25 629.70,354.00 644.00,359.25 658.30,361.00 672.60,387.25 686.90,345.25 701.20,364.50 715.50,373.25 729.80,361.00 744.10,369.75 758.40,369.75 772.70,343.50 787.00,378.50 801.30,322.50 815.60,376.75 829.90,380.25 844.20,364.50 858.50,362.75 872.80,375.00 887.10,389.00 901.40,350.50 915.70,373.25 930.00,369.75" stroke="#5065cc" stroke-width="1.9" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<polyline data-series="mean" points="215.00,329.32 229.30,327.57 243.60,328.98 257.90,330.73 272.20,331.25 286.50,331.25 300.80,328.45 315.10,332.48 329.40,332.30 343.70,335.27 358.00,337.90 372.30,340.52 386.60,345.77 400.90,348.23 415.20,350.50 429.50,354.52 443.80,354.52 458.10,353.65 472.40,356.45 486.70,357.32 501.00,354.70 515.30,356.45 529.60,355.05 543.90,358.02 558.20,357.85 572.50,357.85 586.80,355.40 601.10,354.52 615.40,355.23 629.70,354.52 644.00,355.93 658.30,355.57 672.60,356.80 686.90,353.12 701.20,355.23 715.50,356.10 729.80,359.95 744.10,363.45 758.40,364.50 772.70,363.45 787.00,365.38 801.30,361.52 815.60,360.48 829.90,363.98 844.20,363.98 858.50,362.93 872.80,364.32 887.10,366.25 901.40,364.32 915.70,367.30 930.00,366.43" stroke="#007568" stroke-width="3.5" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="14" y="490" fill="#142e40" text-anchor="start" font-size="20" font-weight="650">Greedy validation</text>
+<text x="958" y="490" fill="#526977" text-anchor="end" font-size="16" font-weight="400">Correct answers on the same 30 prompts</text>
+<polyline points="72.00,654.00 930.00,654.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="659.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">0</text>
+<polyline points="72.00,609.00 930.00,609.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="614.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">10</text>
+<polyline points="72.00,564.00 930.00,564.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="569.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">20</text>
+<polyline points="72.00,519.00 930.00,519.00" stroke="#d7e3e8" stroke-width="1" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<text x="60" y="524.0" fill="#526977" text-anchor="end" font-size="16" font-weight="400">30</text>
+<text x="72.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">0</text>
+<text x="215.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">10</text>
+<text x="358.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">20</text>
+<text x="501.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">30</text>
+<text x="644.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">40</text>
+<text x="787.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">50</text>
+<text x="930.0" y="678.0" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">60</text>
+<polyline points="72.00,600.00 215.00,555.00 358.00,559.50 501.00,559.50 644.00,559.50 787.00,559.50 930.00,550.50" stroke="#007568" stroke-width="3" stroke-linejoin="round" stroke-dasharray="none" fill="none"></polyline>
+<circle cx="72.00" cy="600.00" r="5" fill="#007568"></circle>
+<text x="72.0" y="590.0" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">12</text>
+<circle cx="215.00" cy="555.00" r="5" fill="#007568"></circle>
+<text x="215.0" y="545.0" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">22</text>
+<circle cx="358.00" cy="559.50" r="5" fill="#007568"></circle>
+<text x="358.0" y="549.5" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">21</text>
+<circle cx="501.00" cy="559.50" r="5" fill="#007568"></circle>
+<text x="501.0" y="549.5" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">21</text>
+<circle cx="644.00" cy="559.50" r="5" fill="#007568"></circle>
+<text x="644.0" y="549.5" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">21</text>
+<circle cx="787.00" cy="559.50" r="5" fill="#007568"></circle>
+<text x="787.0" y="549.5" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">21</text>
+<circle cx="930.00" cy="550.50" r="5" fill="#007568"></circle>
+<text x="930.0" y="540.5" fill="#007568" text-anchor="middle" font-size="17" font-weight="650">23</text>
+<text x="500" y="702" fill="#526977" text-anchor="middle" font-size="16" font-weight="400">Optimizer update</text>
+</g></svg>
+</figure>
+<p><a href="http://47.100.167.2/zero-reward.svg">Open the full-size reward chart</a></p>
+<p>All seven errors at the final validation reached the 2,048-token limit. All 23 responses that finished earlier were correct. A longer response budget is worth testing, though these results cannot tell us how many errors it would fix.</p>
+<h2>How closely did the trainer and rollout agree?</h2>
+<p><strong>Zero-match had exactly zero probability difference at all 60 updates.</strong> The original PR 442 run with R3 had a positive mean difference at every update, ranging from 0.001594 to 0.002761. Its token-weighted mean was <strong>0.002223</strong>.</p>
+<p><img alt="Mean absolute probability difference at each of 60 updates. Zero-match stays at zero. PR 442 with R3 peaks at 0.002761 on step 18. Both used NPU level 3." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgNDM0IiByb2xlPSJpbWciPjx0aXRsZT5NZWFuIGFic29sdXRlIHByb2JhYmlsaXR5IGRpZmZlcmVuY2UgYmV0d2VlbiB0cmFpbmVyIGFuZCByb2xsb3V0IGZvciBlYWNoIHVwZGF0ZTwvdGl0bGU+DQo8ZyBmb250LWZhbWlseT0iU2Vnb2UgVUksQXJpYWwsc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNiI+DQo8dGV4dCB4PSIxNCIgeT0iMjgiIGZpbGw9IiMxNDJlNDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIyMiIgZm9udC13ZWlnaHQ9IjY1MCI+TWVhbiBhYnNvbHV0ZSBwcm9iYWJpbGl0eSBkaWZmZXJlbmNlPC90ZXh0Pg0KPHRleHQgeD0iOTU4IiB5PSIyOCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+Qm90aCBydW5zIHVzZWQgTlBVIGxldmVsIDM8L3RleHQ+DQo8dGV4dCB4PSI3OCIgeT0iMzY3LjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjA8L3RleHQ+DQo8cG9seWxpbmUgcG9pbnRzPSI5MC4wMCwzNjIuMDAgOTI2LjAwLDM2Mi4wMCIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9Ijc4IiB5PSIzMjAuMzMzMzMzMzMzMzMzMyIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MC4wMDA1PC90ZXh0Pg0KPHBvbHlsaW5lIHBvaW50cz0iOTAuMDAsMzE1LjMzIDkyNi4wMCwzMTUuMzMiIHN0cm9rZT0iI2Q3ZTNlOCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8dGV4dCB4PSI3OCIgeT0iMjczLjY2NjY2NjY2NjY2NjYzIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4wLjAwMTA8L3RleHQ+DQo8cG9seWxpbmUgcG9pbnRzPSI5MC4wMCwyNjguNjcgOTI2LjAwLDI2OC42NyIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9Ijc4IiB5PSIyMjcuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MC4wMDE1PC90ZXh0Pg0KPHBvbHlsaW5lIHBvaW50cz0iOTAuMDAsMjIyLjAwIDkyNi4wMCwyMjIuMDAiIHN0cm9rZT0iI2Q3ZTNlOCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8dGV4dCB4PSI3OCIgeT0iMTgwLjMzMzMzMzMzMzMzMzMxIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4wLjAwMjA8L3RleHQ+DQo8cG9seWxpbmUgcG9pbnRzPSI5MC4wMCwxNzUuMzMgOTI2LjAwLDE3NS4zMyIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9Ijc4IiB5PSIxMzMuNjY2NjY2NjY2NjY2NjYiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjAuMDAyNTwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjkwLjAwLDEyOC42NyA5MjYuMDAsMTI4LjY3IiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNzgiIHk9Ijg3LjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjAuMDAzMDwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjkwLjAwLDgyLjAwIDkyNi4wMCw4Mi4wMCIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9IjkwLjAiIHk9IjM5MCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MTwvdGV4dD4NCjx0ZXh0IHg9IjIxNy41MjU0MjM3Mjg4MTM1NiIgeT0iMzkwIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xMDwvdGV4dD4NCjx0ZXh0IHg9IjM1OS4yMjAzMzg5ODMwNTA4NSIgeT0iMzkwIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4yMDwvdGV4dD4NCjx0ZXh0IHg9IjUwMC45MTUyNTQyMzcyODgxNCIgeT0iMzkwIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4zMDwvdGV4dD4NCjx0ZXh0IHg9IjY0Mi42MTAxNjk0OTE1MjU0IiB5PSIzOTAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjQwPC90ZXh0Pg0KPHRleHQgeD0iNzg0LjMwNTA4NDc0NTc2MjciIHk9IjM5MCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+NTA8L3RleHQ+DQo8dGV4dCB4PSI5MjYuMCIgeT0iMzkwIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj42MDwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjkwLjAwLDE0NS43NSAxMDQuMTcsMTIzLjE3IDExOC4zNCwxMzkuMjYgMTMyLjUxLDEzMC43NCAxNDYuNjgsMTU0LjYwIDE2MC44NSwxNTcuNzUgMTc1LjAyLDExMS4xMSAxODkuMTksMTI4Ljk2IDIwMy4zNiwxMzAuNzAgMjE3LjUzLDEzNi44NiAyMzEuNjksMTI4Ljg1IDI0NS44NiwxNDEuOTkgMjYwLjAzLDE2MS40OCAyNzQuMjAsMTIwLjIyIDI4OC4zNywxMjguMjQgMzAyLjU0LDEzNi42MyAzMTYuNzEsMTQ0LjUzIDMzMC44OCwxMDQuMzQgMzQ1LjA1LDE1MC42NSAzNTkuMjIsMTY5LjM5IDM3My4zOSwxMzguNjAgMzg3LjU2LDIxMy4yNCA0MDEuNzMsMTUzLjU3IDQxNS45MCwxNjMuMDMgNDMwLjA3LDE2MC4wNSA0NDQuMjQsMTUxLjIzIDQ1OC40MSwxODEuNTUgNDcyLjU4LDE0NS42MCA0ODYuNzUsMTg2LjI2IDUwMC45MiwxNTcuMTIgNTE1LjA4LDE5Ni43NyA1MjkuMjUsMTYxLjAwIDU0My40MiwxODUuMzEgNTU3LjU5LDE3Mi4yMCA1NzEuNzYsMTYyLjQyIDU4NS45MywxNTUuMTggNjAwLjEwLDE1NS43MyA2MTQuMjcsMTU3LjU2IDYyOC40NCwxNjguNzUgNjQyLjYxLDE3Ni4xNSA2NTYuNzgsMTY0LjUzIDY3MC45NSwxODAuMTcgNjg1LjEyLDE1My40NSA2OTkuMjksMTc0Ljk4IDcxMy40NiwxNDUuNTMgNzI3LjYzLDE4My40NCA3NDEuODAsMTU0LjIyIDc1NS45NywxNzcuMTggNzcwLjE0LDE0My4wNiA3ODQuMzEsMTY2Ljg4IDc5OC40NywxNjkuNzkgODEyLjY0LDE2Ny43MiA4MjYuODEsMTYyLjgyIDg0MC45OCwxNDUuOTkgODU1LjE1LDE0Ni45MCA4NjkuMzIsMTgzLjMzIDg4My40OSwxODkuODEgODk3LjY2LDE2My43NiA5MTEuODMsMTYxLjExIDkyNi4wMCwxNTAuODkiIHN0cm9rZT0iI2E1NDgxMiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8Y2lyY2xlIGN4PSI5MC4wMCIgY3k9IjE0NS43NSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIxMDQuMTciIGN5PSIxMjMuMTciIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMTE4LjM0IiBjeT0iMTM5LjI2IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjEzMi41MSIgY3k9IjEzMC43NCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIxNDYuNjgiIGN5PSIxNTQuNjAiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMTYwLjg1IiBjeT0iMTU3Ljc1IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjE3NS4wMiIgY3k9IjExMS4xMSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIxODkuMTkiIGN5PSIxMjguOTYiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMjAzLjM2IiBjeT0iMTMwLjcwIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjIxNy41MyIgY3k9IjEzNi44NiIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIyMzEuNjkiIGN5PSIxMjguODUiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMjQ1Ljg2IiBjeT0iMTQxLjk5IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjI2MC4wMyIgY3k9IjE2MS40OCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIyNzQuMjAiIGN5PSIxMjAuMjIiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMjg4LjM3IiBjeT0iMTI4LjI0IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjMwMi41NCIgY3k9IjEzNi42MyIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIzMTYuNzEiIGN5PSIxNDQuNTMiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMzMwLjg4IiBjeT0iMTA0LjM0IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjM0NS4wNSIgY3k9IjE1MC42NSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSIzNTkuMjIiIGN5PSIxNjkuMzkiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iMzczLjM5IiBjeT0iMTM4LjYwIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjM4Ny41NiIgY3k9IjIxMy4yNCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI0MDEuNzMiIGN5PSIxNTMuNTciIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNDE1LjkwIiBjeT0iMTYzLjAzIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjQzMC4wNyIgY3k9IjE2MC4wNSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI0NDQuMjQiIGN5PSIxNTEuMjMiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNDU4LjQxIiBjeT0iMTgxLjU1IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjQ3Mi41OCIgY3k9IjE0NS42MCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI0ODYuNzUiIGN5PSIxODYuMjYiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNTAwLjkyIiBjeT0iMTU3LjEyIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjUxNS4wOCIgY3k9IjE5Ni43NyIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI1MjkuMjUiIGN5PSIxNjEuMDAiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNTQzLjQyIiBjeT0iMTg1LjMxIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjU1Ny41OSIgY3k9IjE3Mi4yMCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI1NzEuNzYiIGN5PSIxNjIuNDIiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNTg1LjkzIiBjeT0iMTU1LjE4IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjYwMC4xMCIgY3k9IjE1NS43MyIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI2MTQuMjciIGN5PSIxNTcuNTYiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNjI4LjQ0IiBjeT0iMTY4Ljc1IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjY0Mi42MSIgY3k9IjE3Ni4xNSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI2NTYuNzgiIGN5PSIxNjQuNTMiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNjcwLjk1IiBjeT0iMTgwLjE3IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjY4NS4xMiIgY3k9IjE1My40NSIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI2OTkuMjkiIGN5PSIxNzQuOTgiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNzEzLjQ2IiBjeT0iMTQ1LjUzIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjcyNy42MyIgY3k9IjE4My40NCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI3NDEuODAiIGN5PSIxNTQuMjIiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNzU1Ljk3IiBjeT0iMTc3LjE4IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9Ijc3MC4xNCIgY3k9IjE0My4wNiIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI3ODQuMzEiIGN5PSIxNjYuODgiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iNzk4LjQ3IiBjeT0iMTY5Ljc5IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9IjgxMi42NCIgY3k9IjE2Ny43MiIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI4MjYuODEiIGN5PSIxNjIuODIiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iODQwLjk4IiBjeT0iMTQ1Ljk5IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9Ijg1NS4xNSIgY3k9IjE0Ni45MCIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI4NjkuMzIiIGN5PSIxODMuMzMiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iODgzLjQ5IiBjeT0iMTg5LjgxIiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxjaXJjbGUgY3g9Ijg5Ny42NiIgY3k9IjE2My43NiIgcj0iMy41IiBmaWxsPSIjYTU0ODEyIi8+DQo8Y2lyY2xlIGN4PSI5MTEuODMiIGN5PSIxNjEuMTEiIHI9IjMuNSIgZmlsbD0iI2E1NDgxMiIvPg0KPGNpcmNsZSBjeD0iOTI2LjAwIiBjeT0iMTUwLjg5IiByPSIzLjUiIGZpbGw9IiNhNTQ4MTIiLz4NCjxwb2x5bGluZSBwb2ludHM9IjkwLjAwLDM2Mi4wMCAxMDQuMTcsMzYyLjAwIDExOC4zNCwzNjIuMDAgMTMyLjUxLDM2Mi4wMCAxNDYuNjgsMzYyLjAwIDE2MC44NSwzNjIuMDAgMTc1LjAyLDM2Mi4wMCAxODkuMTksMzYyLjAwIDIwMy4zNiwzNjIuMDAgMjE3LjUzLDM2Mi4wMCAyMzEuNjksMzYyLjAwIDI0NS44NiwzNjIuMDAgMjYwLjAzLDM2Mi4wMCAyNzQuMjAsMzYyLjAwIDI4OC4zNywzNjIuMDAgMzAyLjU0LDM2Mi4wMCAzMTYuNzEsMzYyLjAwIDMzMC44OCwzNjIuMDAgMzQ1LjA1LDM2Mi4wMCAzNTkuMjIsMzYyLjAwIDM3My4zOSwzNjIuMDAgMzg3LjU2LDM2Mi4wMCA0MDEuNzMsMzYyLjAwIDQxNS45MCwzNjIuMDAgNDMwLjA3LDM2Mi4wMCA0NDQuMjQsMzYyLjAwIDQ1OC40MSwzNjIuMDAgNDcyLjU4LDM2Mi4wMCA0ODYuNzUsMzYyLjAwIDUwMC45MiwzNjIuMDAgNTE1LjA4LDM2Mi4wMCA1MjkuMjUsMzYyLjAwIDU0My40MiwzNjIuMDAgNTU3LjU5LDM2Mi4wMCA1NzEuNzYsMzYyLjAwIDU4NS45MywzNjIuMDAgNjAwLjEwLDM2Mi4wMCA2MTQuMjcsMzYyLjAwIDYyOC40NCwzNjIuMDAgNjQyLjYxLDM2Mi4wMCA2NTYuNzgsMzYyLjAwIDY3MC45NSwzNjIuMDAgNjg1LjEyLDM2Mi4wMCA2OTkuMjksMzYyLjAwIDcxMy40NiwzNjIuMDAgNzI3LjYzLDM2Mi4wMCA3NDEuODAsMzYyLjAwIDc1NS45NywzNjIuMDAgNzcwLjE0LDM2Mi4wMCA3ODQuMzEsMzYyLjAwIDc5OC40NywzNjIuMDAgODEyLjY0LDM2Mi4wMCA4MjYuODEsMzYyLjAwIDg0MC45OCwzNjIuMDAgODU1LjE1LDM2Mi4wMCA4NjkuMzIsMzYyLjAwIDg4My40OSwzNjIuMDAgODk3LjY2LDM2Mi4wMCA5MTEuODMsMzYyLjAwIDkyNi4wMCwzNjIuMDAiIHN0cm9rZT0iIzAwNzU2OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8Y2lyY2xlIGN4PSI5MC4wMCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIxMDQuMTciIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMTE4LjM0IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjEzMi41MSIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIxNDYuNjgiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMTYwLjg1IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjE3NS4wMiIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIxODkuMTkiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMjAzLjM2IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjIxNy41MyIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIyMzEuNjkiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMjQ1Ljg2IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjI2MC4wMyIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIyNzQuMjAiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMjg4LjM3IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjMwMi41NCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIzMTYuNzEiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMzMwLjg4IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjM0NS4wNSIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIzNTkuMjIiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMzczLjM5IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjM4Ny41NiIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI0MDEuNzMiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNDE1LjkwIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjQzMC4wNyIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI0NDQuMjQiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNDU4LjQxIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjQ3Mi41OCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI0ODYuNzUiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNTAwLjkyIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjUxNS4wOCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI1MjkuMjUiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNTQzLjQyIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjU1Ny41OSIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI1NzEuNzYiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNTg1LjkzIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjYwMC4xMCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI2MTQuMjciIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNjI4LjQ0IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjY0Mi42MSIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI2NTYuNzgiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNjcwLjk1IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjY4NS4xMiIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI2OTkuMjkiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNzEzLjQ2IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjcyNy42MyIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI3NDEuODAiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNzU1Ljk3IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9Ijc3MC4xNCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI3ODQuMzEiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iNzk4LjQ3IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjgxMi42NCIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI4MjYuODEiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iODQwLjk4IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9Ijg1NS4xNSIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI4NjkuMzIiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iODgzLjQ5IiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9Ijg5Ny42NiIgY3k9IjM2Mi4wMCIgcj0iMy41IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI5MTEuODMiIGN5PSIzNjIuMDAiIHI9IjMuNSIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iOTI2LjAwIiBjeT0iMzYyLjAwIiByPSIzLjUiIGZpbGw9IiMwMDc1NjgiLz4NCjxwb2x5bGluZSBwb2ludHM9IjMzMC44OCw5OS4zNCAzMzAuODgsNjAuMDAgMzUyLjg4LDYwLjAwIiBzdHJva2U9IiNhNTQ4MTIiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8dGV4dCB4PSIzNjAuODgxMzU1OTMyMjAzNCIgeT0iNjYiIGZpbGw9IiNhNTQ4MTIiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxOCIgZm9udC13ZWlnaHQ9IjY1MCI+UFIgNDQyIHdpdGggUjMgICDCtyAgIFBlYWsgMC4wMDI3NjEgYXQgc3RlcCAxODwvdGV4dD4NCjx0ZXh0IHg9IjUwOCIgeT0iMzM2IiBmaWxsPSIjMDA3NTY4IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE5IiBmb250LXdlaWdodD0iNjUwIj5aZXJvLW1hdGNoIHdpdGhvdXQgUjMgICDCtyAgIEV4YWN0bHkgMCBhdCBhbGwgNjAgdXBkYXRlczwvdGV4dD4NCjx0ZXh0IHg9IjUwOCIgeT0iNDIxIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj5PcHRpbWl6ZXIgdXBkYXRlPC90ZXh0Pg0KPC9nPjwvc3ZnPg=="></p>
+<p>Each point shows the mean of <code>|p_trainer − p_rollout|</code> over sampled response tokens in that update (<code>bit_wise/abs_prob_diff/mean</code>). Each run compares its own trainer and rollout on the same tokens. The chart uses probabilities on a linear scale, without smoothing. The separate bitwise check below compares FP32 log probabilities.</p>
+<p><a href="http://47.100.167.2/probability-gap.svg">Open the full-size chart</a> · <a href="http://47.100.167.2/probability-gap.csv">Probability differences by update</a></p>
+<h2>What changed across the three runs?</h2>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Run</th>
+<th style="text-align: right;">Updates</th>
+<th>NPU determinism</th>
+<th>R3</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>New PR 442 control</td>
+<td style="text-align: right;">15</td>
+<td>Unset (<code>None</code>)</td>
+<td>Off</td>
+<td>Performance baseline</td>
+</tr>
+<tr>
+<td>Zero-match</td>
+<td style="text-align: right;">60</td>
+<td>Level 3</td>
+<td>Off</td>
+<td>Exact score check and performance measurement</td>
+</tr>
+<tr>
+<td>Original PR 442</td>
+<td style="text-align: right;">60</td>
+<td>Level 3</td>
+<td>On</td>
+<td>Correctness reference only</td>
+</tr>
+</tbody>
+</table></div>
+<p>The control used the original fused PR 442 kernels, TorchTitan <code>a6e2966</code>, TorchTitan-Ascend <code>4ea291e</code> and vLLM-Ascend <code>2780502</code>, including the fixes on top of <code>2bd343b</code>. Setting <code>npu_deterministic_level=None</code> skips the actor bootstrap call to <code>torch_npu.npu.set_deterministic_level(3)</code> and its accompanying PyTorch determinism settings. The control ran without validation or checkpoint saves. It provides timing data only through step 15.</p>
+<p><a href="http://47.100.167.2/dapo-perf-76qPmC/settings.json">Settings from all three resolved configurations</a> · <a href="http://47.100.167.2/dapo-perf-76qPmC/config-diff.json">Original PR 442 vs. control</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/configuration-diff.json">Original PR 442 vs. zero-match</a></p>
+<h2>How much time did zero-match add?</h2>
+<p>With R3 disabled in both runs, zero-match took longer on <strong>all 11 matched updates</strong>. Across steps <strong>4–9 and 11–15</strong>, the median update took 442.0 seconds for zero-match and 404.6 seconds for the control. That adds <strong>37.4 seconds per update</strong> when comparing medians. The two runs generated nearly the same number of tokens per update on average, within 0.1%.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Measure</th>
+<th style="text-align: right;">PR 442 control</th>
+<th style="text-align: right;">Zero-match</th>
+<th style="text-align: right;">Change vs. control</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Median update</td>
+<td style="text-align: right;">404.6 s</td>
+<td style="text-align: right;">442.0 s</td>
+<td style="text-align: right;">+9.25%</td>
+</tr>
+<tr>
+<td>Mean update</td>
+<td style="text-align: right;">407.2 s</td>
+<td style="text-align: right;">445.9 s</td>
+<td style="text-align: right;">+9.49%</td>
+</tr>
+<tr>
+<td>Response tokens/s</td>
+<td style="text-align: right;">355.1</td>
+<td style="text-align: right;">324.1</td>
+<td style="text-align: right;">−8.73%</td>
+</tr>
+<tr>
+<td>Median rollout</td>
+<td style="text-align: right;">198.1 s</td>
+<td style="text-align: right;">195.1 s</td>
+<td style="text-align: right;">−1.51%</td>
+</tr>
+<tr>
+<td>Median forward/backward</td>
+<td style="text-align: right;">155.5 s</td>
+<td style="text-align: right;">219.8 s</td>
+<td style="text-align: right;">+41.37%</td>
+</tr>
+<tr>
+<td>Median optimizer</td>
+<td style="text-align: right;">36.6 s</td>
+<td style="text-align: right;">14.1 s</td>
+<td style="text-align: right;">−61.60%</td>
+</tr>
+</tbody>
+</table></div>
+<p><img alt="Zero-match took longer at each of the 11 matched steps. Forward and backward took about 220 seconds with zero-match and 155 seconds with the control. Both runs had R3 off." src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5ODAgNTU0IiByb2xlPSJpbWciPjx0aXRsZT5NYXRjaGVkIHRyYWluaW5nIHN0ZXBzIMK3IFIzIG9mZiBpbiBib3RoIHJ1bnM8L3RpdGxlPg0KPGcgZm9udC1mYW1pbHk9IlNlZ29lIFVJLEFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMTYiPg0KPHBvbHlsaW5lIHBvaW50cz0iMTQuMDAsMTkuMDAgNDYuMDAsMTkuMDAiIHN0cm9rZT0iIzAwNzU2OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8dGV4dCB4PSI1NSIgeT0iMjUiIGZpbGw9IiMwMDc1NjgiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjYwMCI+WmVyby1tYXRjaCDCtyBsZXZlbCAzPC90ZXh0Pg0KPHBvbHlsaW5lIHBvaW50cz0iMzEyLjAwLDE5LjAwIDM0NC4wMCwxOS4wMCIgc3Ryb2tlPSIjMzU1YTk1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iMzUzIiB5PSIyNSIgZmlsbD0iIzM1NWE5NSIgdGV4dC1hbmNob3I9InN0YXJ0IiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNjAwIj5QUiA0NDIgY29udHJvbCDCtyBsZXZlbCB1bnNldDwvdGV4dD4NCjx0ZXh0IHg9Ijk1OCIgeT0iMjUiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPlIzIG9mZiBpbiBib3RoIHJ1bnM8L3RleHQ+DQo8dGV4dCB4PSIxNCIgeT0iNzIiIGZpbGw9IiMxNDJlNDAiIHRleHQtYW5jaG9yPSJzdGFydCIgZm9udC1zaXplPSIyMCIgZm9udC13ZWlnaHQ9IjY1MCI+VXBkYXRlIHRpbWU8L3RleHQ+DQo8dGV4dCB4PSI5NTgiIHk9IjcyIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj5TZWNvbmRzIHBlciB1cGRhdGU8L3RleHQ+DQo8cG9seWxpbmUgcG9pbnRzPSI3Mi4wMCwyNDguMDAgOTMwLjAwLDI0OC4wMCIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9IjYwIiB5PSIyNTMuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9ImVuZCIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MzYwIHM8L3RleHQ+DQo8cG9seWxpbmUgcG9pbnRzPSI3Mi4wMCwxOTkuMzMgOTMwLjAwLDE5OS4zMyIgc3Ryb2tlPSIjZDdlM2U4IiBzdHJva2Utd2lkdGg9IjEiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9Im5vbmUiIGZpbGw9Im5vbmUiLz4NCjx0ZXh0IHg9IjYwIiB5PSIyMDQuMzMzMzMzMzMzMzMzMzQiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjQwMCBzPC90ZXh0Pg0KPHBvbHlsaW5lIHBvaW50cz0iNzIuMDAsMTUwLjY3IDkzMC4wMCwxNTAuNjciIHN0cm9rZT0iI2Q3ZTNlOCIgc3Ryb2tlLXdpZHRoPSIxIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8dGV4dCB4PSI2MCIgeT0iMTU1LjY2NjY2NjY2NjY2NjY5IiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj40NDAgczwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjcyLjAwLDEwMi4wMCA5MzAuMDAsMTAyLjAwIiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNjAiIHk9IjEwNy4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj40ODAgczwvdGV4dD4NCjx0ZXh0IHg9Ijg0IiB5PSIyNzIuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+NDwvdGV4dD4NCjx0ZXh0IHg9IjE2MCIgeT0iMjcyLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjU8L3RleHQ+DQo8dGV4dCB4PSIyMzYiIHk9IjI3Mi4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj42PC90ZXh0Pg0KPHRleHQgeD0iMzEyIiB5PSIyNzIuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+NzwvdGV4dD4NCjx0ZXh0IHg9IjM4OCIgeT0iMjcyLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjg8L3RleHQ+DQo8dGV4dCB4PSI0NjQiIHk9IjI3Mi4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj45PC90ZXh0Pg0KPHRleHQgeD0iNjE2IiB5PSIyNzIuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MTE8L3RleHQ+DQo8dGV4dCB4PSI2OTIiIHk9IjI3Mi4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xMjwvdGV4dD4NCjx0ZXh0IHg9Ijc2OCIgeT0iMjcyLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjEzPC90ZXh0Pg0KPHRleHQgeD0iODQ0IiB5PSIyNzIuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MTQ8L3RleHQ+DQo8dGV4dCB4PSI5MjAiIHk9IjI3Mi4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xNTwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9Ijg0LjAwLDE0NC43NiAxNjAuMDAsMTMwLjU2IDIzNi4wMCwxMDcuNDMgMzEyLjAwLDE0MC44MSAzODguMDAsMTM5LjA4IDQ2NC4wMCwxNDguMjQiIHN0cm9rZT0iIzAwNzU2OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8Y2lyY2xlIGN4PSI4NC4wMCIgY3k9IjE0NC43NiIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMTYwLjAwIiBjeT0iMTMwLjU2IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIyMzYuMDAiIGN5PSIxMDcuNDMiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjMxMi4wMCIgY3k9IjE0MC44MSIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMzg4LjAwIiBjeT0iMTM5LjA4IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI0NjQuMDAiIGN5PSIxNDguMjQiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxwb2x5bGluZSBwb2ludHM9Ijg0LjAwLDE4Ni42NSAxNjAuMDAsMTY5LjcxIDIzNi4wMCwxNzQuODggMzEyLjAwLDIwOC45MCAzODguMDAsMjEzLjkxIDQ2NC4wMCwyMTguMDgiIHN0cm9rZT0iIzM1NWE5NSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIGZpbGw9Im5vbmUiLz4NCjxjaXJjbGUgY3g9Ijg0LjAwIiBjeT0iMTg2LjY1IiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSIxNjAuMDAiIGN5PSIxNjkuNzEiIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9IjIzNi4wMCIgY3k9IjE3NC44OCIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPGNpcmNsZSBjeD0iMzEyLjAwIiBjeT0iMjA4LjkwIiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSIzODguMDAiIGN5PSIyMTMuOTEiIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9IjQ2NC4wMCIgY3k9IjIxOC4wOCIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPHBvbHlsaW5lIHBvaW50cz0iNjE2LjAwLDE2NS45MCA2OTIuMDAsMTUwLjU3IDc2OC4wMCwxNTAuMjggODQ0LjAwLDE1MS41OCA5MjAuMDAsMTQ5LjE3IiBzdHJva2U9IiMwMDc1NjgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPGNpcmNsZSBjeD0iNjE2LjAwIiBjeT0iMTY1LjkwIiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI2OTIuMDAiIGN5PSIxNTAuNTciIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9Ijc2OC4wMCIgY3k9IjE1MC4yOCIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iODQ0LjAwIiBjeT0iMTUxLjU4IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI5MjAuMDAiIGN5PSIxNDkuMTciIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxwb2x5bGluZSBwb2ludHM9IjYxNi4wMCwxNzUuNzkgNjkyLjAwLDE5Ni4zMiA3NjguMDAsMTkzLjc1IDg0NC4wMCwyMDEuNjEgOTIwLjAwLDE1Ni4xNyIgc3Ryb2tlPSIjMzU1YTk1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIgZmlsbD0ibm9uZSIvPg0KPGNpcmNsZSBjeD0iNjE2LjAwIiBjeT0iMTc1Ljc5IiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSI2OTIuMDAiIGN5PSIxOTYuMzIiIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9Ijc2OC4wMCIgY3k9IjE5My43NSIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPGNpcmNsZSBjeD0iODQ0LjAwIiBjeT0iMjAxLjYxIiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSI5MjAuMDAiIGN5PSIxNTYuMTciIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjx0ZXh0IHg9IjU0MCIgeT0iMjcyIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj7igJQ8L3RleHQ+DQo8dGV4dCB4PSIxNCIgeT0iMzEwIiBmaWxsPSIjMTQyZTQwIiB0ZXh0LWFuY2hvcj0ic3RhcnQiIGZvbnQtc2l6ZT0iMjAiIGZvbnQtd2VpZ2h0PSI2NTAiPkZvcndhcmQgYW5kIGJhY2t3YXJkPC90ZXh0Pg0KPHRleHQgeD0iOTU4IiB5PSIzMTAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJlbmQiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPlNlY29uZHMgcGVyIHVwZGF0ZTwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjcyLjAwLDQ4Ni4wMCA5MzAuMDAsNDg2LjAwIiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNjAiIHk9IjQ5MS4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xNDAgczwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjcyLjAwLDQzNy4zMyA5MzAuMDAsNDM3LjMzIiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNjAiIHk9IjQ0Mi4zMzMzMzMzMzMzMzMzIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xNzAgczwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjcyLjAwLDM4OC42NyA5MzAuMDAsMzg4LjY3IiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNjAiIHk9IjM5My42NjY2NjY2NjY2NjY3IiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4yMDAgczwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9IjcyLjAwLDM0MC4wMCA5MzAuMDAsMzQwLjAwIiBzdHJva2U9IiNkN2UzZTgiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPHRleHQgeD0iNjAiIHk9IjM0NS4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0iZW5kIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4yMzAgczwvdGV4dD4NCjx0ZXh0IHg9Ijg0IiB5PSI1MTAuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+NDwvdGV4dD4NCjx0ZXh0IHg9IjE2MCIgeT0iNTEwLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjU8L3RleHQ+DQo8dGV4dCB4PSIyMzYiIHk9IjUxMC4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj42PC90ZXh0Pg0KPHRleHQgeD0iMzEyIiB5PSI1MTAuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+NzwvdGV4dD4NCjx0ZXh0IHg9IjM4OCIgeT0iNTEwLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjg8L3RleHQ+DQo8dGV4dCB4PSI0NjQiIHk9IjUxMC4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj45PC90ZXh0Pg0KPHRleHQgeD0iNjE2IiB5PSI1MTAuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MTE8L3RleHQ+DQo8dGV4dCB4PSI2OTIiIHk9IjUxMC4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xMjwvdGV4dD4NCjx0ZXh0IHg9Ijc2OCIgeT0iNTEwLjAiIGZpbGw9IiM1MjY5NzciIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZvbnQtc2l6ZT0iMTYiIGZvbnQtd2VpZ2h0PSI0MDAiPjEzPC90ZXh0Pg0KPHRleHQgeD0iODQ0IiB5PSI1MTAuMCIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+MTQ8L3RleHQ+DQo8dGV4dCB4PSI5MjAiIHk9IjUxMC4wIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj4xNTwvdGV4dD4NCjxwb2x5bGluZSBwb2ludHM9Ijg0LjAwLDM1NC42NiAxNjAuMDAsMzQzLjk0IDIzNi4wMCwzNDUuNjYgMzEyLjAwLDM0Ny42MSAzODguMDAsMzQ0LjY0IDQ2NC4wMCwzNTYuNTgiIHN0cm9rZT0iIzAwNzU2OCIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSJub25lIiBmaWxsPSJub25lIi8+DQo8Y2lyY2xlIGN4PSI4NC4wMCIgY3k9IjM1NC42NiIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMTYwLjAwIiBjeT0iMzQzLjk0IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSIyMzYuMDAiIGN5PSIzNDUuNjYiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9IjMxMi4wMCIgY3k9IjM0Ny42MSIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iMzg4LjAwIiBjeT0iMzQ0LjY0IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI0NjQuMDAiIGN5PSIzNTYuNTgiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxwb2x5bGluZSBwb2ludHM9Ijg0LjAwLDQ1OC42OCAxNjAuMDAsNDU4Ljc3IDIzNi4wMCw0NjQuODggMzEyLjAwLDQ2MC41NCAzODguMDAsNDY3Ljc4IDQ2NC4wMCw0NjMuOTciIHN0cm9rZT0iIzM1NWE5NSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtZGFzaGFycmF5PSI2IDQiIGZpbGw9Im5vbmUiLz4NCjxjaXJjbGUgY3g9Ijg0LjAwIiBjeT0iNDU4LjY4IiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSIxNjAuMDAiIGN5PSI0NTguNzciIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9IjIzNi4wMCIgY3k9IjQ2NC44OCIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPGNpcmNsZSBjeD0iMzEyLjAwIiBjeT0iNDYwLjU0IiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSIzODguMDAiIGN5PSI0NjcuNzgiIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9IjQ2NC4wMCIgY3k9IjQ2My45NyIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPHBvbHlsaW5lIHBvaW50cz0iNjE2LjAwLDM1OS4xMSA2OTIuMDAsMzYwLjE4IDc2OC4wMCwzNjIuMjMgODQ0LjAwLDM2My42NCA5MjAuMDAsMzU4LjIwIiBzdHJva2U9IiMwMDc1NjgiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLWRhc2hhcnJheT0ibm9uZSIgZmlsbD0ibm9uZSIvPg0KPGNpcmNsZSBjeD0iNjE2LjAwIiBjeT0iMzU5LjExIiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI2OTIuMDAiIGN5PSIzNjAuMTgiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxjaXJjbGUgY3g9Ijc2OC4wMCIgY3k9IjM2Mi4yMyIgcj0iNCIgZmlsbD0iIzAwNzU2OCIvPg0KPGNpcmNsZSBjeD0iODQ0LjAwIiBjeT0iMzYzLjY0IiByPSI0IiBmaWxsPSIjMDA3NTY4Ii8+DQo8Y2lyY2xlIGN4PSI5MjAuMDAiIGN5PSIzNTguMjAiIHI9IjQiIGZpbGw9IiMwMDc1NjgiLz4NCjxwb2x5bGluZSBwb2ludHM9IjYxNi4wMCw0NTkuNzkgNjkyLjAwLDQ1Ni40NyA3NjguMDAsNDY0LjExIDg0NC4wMCw0NjAuOTEgOTIwLjAwLDQ2MS43MyIgc3Ryb2tlPSIjMzU1YTk1IiBzdHJva2Utd2lkdGg9IjMiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS1kYXNoYXJyYXk9IjYgNCIgZmlsbD0ibm9uZSIvPg0KPGNpcmNsZSBjeD0iNjE2LjAwIiBjeT0iNDU5Ljc5IiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSI2OTIuMDAiIGN5PSI0NTYuNDciIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjxjaXJjbGUgY3g9Ijc2OC4wMCIgY3k9IjQ2NC4xMSIgcj0iNCIgZmlsbD0iIzM1NWE5NSIvPg0KPGNpcmNsZSBjeD0iODQ0LjAwIiBjeT0iNDYwLjkxIiByPSI0IiBmaWxsPSIjMzU1YTk1Ii8+DQo8Y2lyY2xlIGN4PSI5MjAuMDAiIGN5PSI0NjEuNzMiIHI9IjQiIGZpbGw9IiMzNTVhOTUiLz4NCjx0ZXh0IHg9IjU0MCIgeT0iNTEwIiBmaWxsPSIjNTI2OTc3IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmb250LXNpemU9IjE2IiBmb250LXdlaWdodD0iNDAwIj7igJQ8L3RleHQ+DQo8dGV4dCB4PSI1MDAiIHk9IjU0NSIgZmlsbD0iIzUyNjk3NyIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1zaXplPSIxNiIgZm9udC13ZWlnaHQ9IjQwMCI+T3B0aW1pemVyIHVwZGF0ZSAgIMK3ICAgU3RlcCAxMCBleGNsdWRlZCBmb3IgY2hlY2twb2ludGluZyBhbmQgdmFsaWRhdGlvbjwvdGV4dD4NCjwvZz48L3N2Zz4="></p>
+<p><strong>Forward/backward accounted for most of the extra time.</strong> Its median increased by 64.3 seconds. Rollout times were close. The control's optimizer time ranged from 16.1 to 66.2 seconds, which offset part of the forward/backward difference. Each component has its own median, so adding the component medians will not reproduce the median update.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Matched steps</th>
+<th style="text-align: right;">Control median</th>
+<th style="text-align: right;">Zero-match median</th>
+<th style="text-align: right;">Median overhead</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>4–9</td>
+<td style="text-align: right;">401.3 s</td>
+<td style="text-align: right;">448.8 s</td>
+<td style="text-align: right;">+11.85%</td>
+</tr>
+<tr>
+<td>11–15</td>
+<td style="text-align: right;">404.6 s</td>
+<td style="text-align: right;">440.1 s</td>
+<td style="text-align: right;">+8.77%</td>
+</tr>
+<tr>
+<td>13–15 only</td>
+<td style="text-align: right;">404.6 s</td>
+<td style="text-align: right;">440.3 s</td>
+<td style="text-align: right;">+8.83%</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last row checks sensitivity to the original report's 12-step warm-up. It overlaps the second row. The primary estimate excludes steps 1–3 for warm-up and step 10 because the historical runs saved and validated then. Update times come from the controller's <code>train_step_end</code> event. Throughput divides total response tokens by total update time over the same steps. Percent changes use unrounded values.</p>
+<p>All runs used eight Ascend 950DT NPUs with four trainer ranks and four tensor-parallel rollout ranks, seed 100, and a fixed learning rate of 0.000001. Host memory placement differed. The control placed trainer threads on NUMA nodes 2, 2, 2, 3 and zero-match used 3, 3, 1, 1. The control also read CANN 9.3.0 version metadata directly to avoid a slow startup scan. Startup is excluded. These measurements cover one trajectory per configuration. A separate PR 442 run with level 3 enabled and R3 disabled would isolate the determinism settings more closely.</p>
+<p><a href="http://47.100.167.2/r3-off-timing.csv">R3-off step timings</a> · <a href="http://47.100.167.2/r3-off-windows.json">Window summaries</a> · <a href="http://47.100.167.2/matched-timing.svg">Timing chart</a> · <a href="http://47.100.167.2/dapo-perf-76qPmC/version-lookup.patch">CANN version lookup</a></p>
+<h2>Reward and validation against the R3 reference</h2>
+<p>The table compares zero-match with the original PR 442 correctness reference. Both used level 3. Only the reference used R3. Truncation and mean length refer to zero-match.</p>
+<p>Each update sampled five responses for each of 16 new DAPO-Math prompts. Each row below covers 800 responses. Validation used greedy decoding on the same 30 held-out prompts at every evaluation. The reward checks the final boxed integer against the expected answer.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Updates</th>
+<th style="text-align: right;">Zero-match correct</th>
+<th style="text-align: right;">R3 correct</th>
+<th style="text-align: right;">Truncated</th>
+<th style="text-align: right;">Mean tokens</th>
+<th style="text-align: right;">Zero-match validation</th>
+<th style="text-align: right;">R3 validation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Initial</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">12/30</td>
+<td style="text-align: right;">13/30</td>
+</tr>
+<tr>
+<td>1–10</td>
+<td style="text-align: right;">190</td>
+<td style="text-align: right;">209</td>
+<td style="text-align: right;">67.6%</td>
+<td style="text-align: right;">1,787</td>
+<td style="text-align: right;">22/30</td>
+<td style="text-align: right;">21/30</td>
+</tr>
+<tr>
+<td>11–20</td>
+<td style="text-align: right;">274</td>
+<td style="text-align: right;">273</td>
+<td style="text-align: right;">61.5%</td>
+<td style="text-align: right;">1,745</td>
+<td style="text-align: right;">21/30</td>
+<td style="text-align: right;">21/30</td>
+</tr>
+<tr>
+<td>21–30</td>
+<td style="text-align: right;">378</td>
+<td style="text-align: right;">388</td>
+<td style="text-align: right;">49.5%</td>
+<td style="text-align: right;">1,601</td>
+<td style="text-align: right;">21/30</td>
+<td style="text-align: right;">20/30</td>
+</tr>
+<tr>
+<td>31–40</td>
+<td style="text-align: right;">397</td>
+<td style="text-align: right;">414</td>
+<td style="text-align: right;">48.6%</td>
+<td style="text-align: right;">1,586</td>
+<td style="text-align: right;">21/30</td>
+<td style="text-align: right;">20/30</td>
+</tr>
+<tr>
+<td>41–50</td>
+<td style="text-align: right;">451</td>
+<td style="text-align: right;">476</td>
+<td style="text-align: right;">41.9%</td>
+<td style="text-align: right;">1,500</td>
+<td style="text-align: right;">21/30</td>
+<td style="text-align: right;">24/30</td>
+</tr>
+<tr>
+<td>51–60</td>
+<td style="text-align: right;">450</td>
+<td style="text-align: right;">479</td>
+<td style="text-align: right;">41.1%</td>
+<td style="text-align: right;">1,503</td>
+<td style="text-align: right;">23/30</td>
+<td style="text-align: right;">25/30</td>
+</tr>
+</tbody>
+</table></div>
+<p>The zero-match model answered 13 previously missed validation prompts correctly and lost two it initially got right. <strong>Most of the gain came by step 10.</strong> The last checkpoint gained four answers and lost three relative to step 10. Training reward also flattened in the last two windows. Training prompts vary across windows, so the fixed validation set is the better check on improvement.</p>
+<p>Across all 4,800 training responses, the exact run scored <strong>2,140 (44.58%)</strong> versus <strong>2,239 (46.65%)</strong> for PR 442, a gap of 2.06 percentage points. At step 60, two validation prompts favored the exact run and four favored PR 442. The 95% Wilson interval for 23/30 is roughly 59%–88%. With only 30 fixed prompts and one run per recipe, the two-answer difference is inconclusive.</p>
+<p><a href="http://47.100.167.2/runs/zero100-rZHemQ/windows.csv">Training windows</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/holdout.csv">Validation outcomes by prompt</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/comparison.json">Reward and validation comparisons</a></p>
+<h2>What the zero means</h2>
+<p>The actor and vLLM scored the sampled tokens independently under the same pre-update policy. The loss checked each FP32 log-probability bit pattern before clipping or filtering, including responses with zero advantage. A mismatch or nonfinite value would stop the update. Prompt and padding positions were excluded.</p>
+<div class="scroller"><table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Finite, bitwise-equal response scores</td>
+<td style="text-align: right;">7,777,758 / 7,777,758</td>
+</tr>
+<tr>
+<td>At input positions 2,048 and above</td>
+<td style="text-align: right;">415,906 / 415,906</td>
+</tr>
+<tr>
+<td>Largest absolute log-probability difference</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Largest step mean absolute probability difference</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>Clipped tokens / maximum policy lag in steps</td>
+<td style="text-align: right;">0 / 0</td>
+</tr>
+<tr>
+<td>Policy loads per rollout rank</td>
+<td style="text-align: right;">61</td>
+</tr>
+<tr>
+<td>Gradient norm range</td>
+<td style="text-align: right;">0.1402–0.5399</td>
+</tr>
+</tbody>
+</table></div>
+<p>All eight zero-match workers used level 3 with R3, prefix caching and policy bypass off. The original PR 442 run also used level 3. With R3 on, it clipped 5,212 tokens. Level 3 and replay together did not guarantee bitwise agreement.</p>
+<p>Before this run, the full batch exposed a one-value BF16 discrepancy in layer 39 at position 2,166. The four ranks had identical attention inputs and group selections. Both paths now use the same fixed-order FP32 reduction for long rows with independently computed inputs. Earlier rows retain CANN GBSA. The <a href="http://47.100.167.2/progress.md">diagnostic record</a> separates those trials from this uninterrupted training trajectory.</p>
+<p>The exactness claim covers sampled response scores. Other vocabulary entries and gradients were outside the check. The frozen starting model is a separate comparison. The token-weighted reference KL rose from 0.00486 in the first window to 0.05008 in the last, while the current actor and rollout stayed aligned.</p>
+<p><a href="http://47.100.167.2/runs/zero100-rZHemQ/exact-through-60.json">Endpoint audit</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/training.csv">Update ledger</a> · <a href="http://47.100.167.2/torchtitan-ascend/examples/rl/qwen4_dapo/ZERO.md">Kernel and loss details</a></p>
+<p><a href="http://47.100.167.2/runs/zero100-rZHemQ/timeline.csv">Zero-match timing ledger</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/README.md">Timing definitions</a></p>
+<h2>Zero-match stop and checkpoint</h2>
+<p>The original configuration specified 100 updates. At the user's revised endpoint, the controller received SIGINT after step-60 metrics and validation. It cancelled the 80 newly issued step-61 generation requests. No step-61 forward/backward or optimizer work began. The launcher exited 130 after the requested interrupt, and the workers released all eight devices. The 15-step control started independently from the released weights. The endpoint audit checks 60 updates explicitly and leaves the original configuration intact.</p>
+<p>Full checkpoints were inspected at 10, 20, 30, 40, 50 and 60. Only <strong>step 60</strong> remains on <code>root@177.51.26.1</code>.</p>
+<p><code>/data/l00870118/dapo-zero/checkpoints/dapo-20261218-011823-train_checkpointed-D7KtTt/step-60</code></p>
+<p>The four shards total 620.4 GiB. Storage bounds, optimizer state keys, all 1,032 optimizer counters, the scheduler and loader position 960 passed inspection. The inspection checked the saved state without reloading the model or resuming training.</p>
+<p><a href="http://47.100.167.2/runs/zero100-rZHemQ/checkpoints.csv">Save records</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/retention.json">Retained checkpoint</a> · <a href="http://47.100.167.2/runs/zero100-rZHemQ/stop-request.json">Stop record</a> · <a href="http://47.100.167.2/runs/dapo-20261218-011823-train_checkpointed-D7KtTt/log-checksums.txt">Run files and checksums</a></p>
+</main>
+</body></html>
